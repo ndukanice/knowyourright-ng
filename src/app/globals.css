@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
+/* Colours are defined once here, for light and dark mode. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --background: #f7f4ea; /* warm cream, like paper */
+  --surface: #ffffff;
+  --foreground: #14241c;
+  --muted: #54655b;
+  --line: #e2ddcb;
+  --brand: #0b6b45; /* Nigerian green */
+  --brand-strong: #084f33;
+  --on-brand: #ffffff;
+  --gold: #a8761a;
+  --glow: rgba(11, 107, 69, 0.13);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0c1511;
+    --surface: #14221b;
+    --foreground: #eef3ee;
+    --muted: #a3b5aa;
+    --line: #26382e;
+    --brand: #43c78c;
+    --brand-strong: #6bd9a6;
+    --on-brand: #06170f;
+    --gold: #e2b457;
+    --glow: rgba(67, 199, 140, 0.14);
   }
 }
 
+/* Makes classes such as bg-surface and text-brand available. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+  --color-gold: var(--gold);
+  --font-sans: var(--font-geist-sans);
+  --font-serif: var(--font-fraunces);
+}
+
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, var(--glow), transparent),
+    radial-gradient(ellipse 50% 40% at 100% 100%, var(--glow), transparent);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
