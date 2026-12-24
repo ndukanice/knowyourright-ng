@@ -1,0 +1,38 @@
+name: CI
+
+# Run on every push to master and on every pull request
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # npm ci installs exactly what package-lock.json says
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      # Next.js generates global types (like LayoutProps), so create them first
+      - name: Generate Next.js types
+        run: npx next typegen
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      # No database or API key needed: the tests use fakes
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
