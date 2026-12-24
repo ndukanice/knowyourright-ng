@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "ingest": "node --env-file=.env.local scripts/ingest.ts"
+    "ingest": "node --env-file=.env.local scripts/ingest.ts",
+    "copy-to-cloud": "node --env-file=.env.local scripts/copy-to-cloud.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.148",
