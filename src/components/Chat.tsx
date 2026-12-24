@@ -3,9 +3,13 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { useState } from "react";
+import { chatFetch } from "@/lib/chat-fetch";
 import { type ChatMessage, MAX_QUESTION } from "@/lib/chat-types";
 
-const transport = new DefaultChatTransport<ChatMessage>({ api: "/api/chat" });
+const transport = new DefaultChatTransport<ChatMessage>({
+  api: "/api/chat",
+  fetch: chatFetch,
+});
 
 export default function Chat() {
   const { messages, sendMessage, status, error } = useChat<ChatMessage>({ transport });
