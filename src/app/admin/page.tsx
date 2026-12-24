@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Result = { pageCount: number; emptyPages: number; preview: string };
 
-const field = "w-full rounded border border-gray-300 p-2 dark:border-gray-700";
+const field = "w-full rounded border border-line bg-surface p-2";
 
 export default function AdminPage() {
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,7 @@ export default function AdminPage() {
         </label>
         <button
           disabled={busy}
-          className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-50"
+          className="rounded-full bg-brand px-6 py-2 font-semibold text-on-brand disabled:opacity-50"
         >
           {busy ? "Uploading..." : "Upload"}
         </button>
