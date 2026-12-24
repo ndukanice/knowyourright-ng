@@ -4,6 +4,8 @@ Ask questions about the 1999 Constitution of the Federal Republic of Nigeria and
 
 **Live demo:** https://knowyourright-ng.vercel.app
 
+![KnowYourRight NG answering how old you must be to run for president, citing Section 131](docs/screenshot.png)
+
 **Status:** upload, chunking, embeddings and chat with sources work. Each question is answered on its own.
 
 ## Run locally
