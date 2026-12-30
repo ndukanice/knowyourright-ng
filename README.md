@@ -28,3 +28,5 @@ npm run build
 2. Put its URL and secret key in `.env.cloud`, then run `npm run copy-to-cloud` to copy the local documents and embeddings.
 3. Import the repo into Vercel with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `GOOGLE_GENERATIVE_AI_API_KEY`. Without the secret key and admin password, nobody can upload on the live site.
 4. In the Vercel Firewall, rate limit `/api/chat` to 10 requests per 10 minutes for each IP address.
+
+A daily Vercel cron job (`vercel.json`) calls `/api/keep-alive`, which makes one small database request, because Supabase pauses free projects after about a week without use.
