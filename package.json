@@ -10,14 +10,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "ingest": "node --env-file=.env.local scripts/ingest.ts",
-    "copy-to-cloud": "node --env-file=.env.local scripts/copy-to-cloud.ts"
+    "db:setup": "node --env-file=.env.local scripts/setup-db.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.148",
     "@ai-sdk/react": "^4.0.216",
-    "@supabase/supabase-js": "^2.121.0",
     "ai": "^7.1.18",
     "next": "16.5.3",
+    "postgres": "^4.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "unpdf": "^3.1.0",
@@ -30,7 +30,6 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
-    "supabase": "^3.8.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
