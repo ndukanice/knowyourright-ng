@@ -1,31 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { saveDocument } from "@/lib/documents";
 import { makePdf } from "@/test/make-pdf";
 import { POST } from "./route";
 
 // Replace the real database with a fake, so tests are free and repeatable.
-vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: vi.fn() }));
+vi.mock("@/lib/documents", async (original) => ({
+  ...(await original<typeof import("@/lib/documents")>()),
+  saveDocument: vi.fn(),
+}));
 
 const PASSWORD = "a-long-test-password";
-const insertDocument = vi.fn();
-const insertPages = vi.fn();
-const deleteDocument = vi.fn();
 
 beforeEach(() => {
   vi.stubEnv("ADMIN_UPLOAD_PASSWORD", PASSWORD);
-  insertDocument.mockReturnValue({ data: { id: "doc-1" }, error: null });
-  insertPages.mockResolvedValue({ error: null });
-  vi.mocked(createAdminClient).mockReturnValue({
-    from: (table: string) =>
-      table === "pages"
-        ? { insert: insertPages }
-        : {
-            insert: (row: unknown) => ({
-              select: () => ({ single: async () => insertDocument(row) }),
-            }),
-            delete: () => ({ eq: deleteDocument }),
-          },
-  } as unknown as ReturnType<typeof createAdminClient>);
 });
 
 afterEach(() => {
@@ -50,7 +37,7 @@ describe("POST /api/admin/upload", () => {
   it("rejects a wrong password without touching the database", async () => {
     const response = await upload(makePdf(["Hello"]), "nope");
     expect(response.status).toBe(401);
-    expect(createAdminClient).not.toHaveBeenCalled();
+    expect(saveDocument).not.toHaveBeenCalled();
   });
 
   it("rejects a file that is not a PDF", async () => {
@@ -63,26 +50,23 @@ describe("POST /api/admin/upload", () => {
     expect(response.status).toBe(422);
   });
 
-  it("saves each page with its page number", async () => {
+  it("saves the pages in order", async () => {
     const response = await upload(makePdf(["First", "Second"]));
     expect(response.status).toBe(200);
-    expect(insertPages).toHaveBeenCalledWith([
-      { document_id: "doc-1", page_number: 1, content: "First" },
-      { document_id: "doc-1", page_number: 2, content: "Second" },
-    ]);
+    expect(saveDocument).toHaveBeenCalledWith("Test document", "test.pdf", ["First", "Second"]);
   });
 
   it("reports a duplicate title", async () => {
-    insertDocument.mockReturnValue({ data: null, error: { code: "23505" } });
+    vi.mocked(saveDocument).mockRejectedValue(Object.assign(new Error("dup"), { code: "23505" }));
     const response = await upload(makePdf(["First"]));
     expect(response.status).toBe(409);
   });
 
-  it("removes the document if saving its pages fails", async () => {
+  it("reports a database failure without showing details", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    insertPages.mockResolvedValue({ error: { message: "boom" } });
+    vi.mocked(saveDocument).mockRejectedValue(new Error("secret detail"));
     const response = await upload(makePdf(["First"]));
     expect(response.status).toBe(500);
-    expect(deleteDocument).toHaveBeenCalledWith("id", "doc-1");
+    expect(await response.text()).not.toContain("secret detail");
   });
 });

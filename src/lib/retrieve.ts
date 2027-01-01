@@ -1,4 +1,4 @@
-import { createClient } from "@supabase/supabase-js";
+import { db } from "./db";
 import { embedQuestion } from "./embed";
 
 export type Passage = {
@@ -17,18 +17,16 @@ export const MATCH_COUNT = 6;
 export const MIN_SIMILARITY = 0.58;
 
 export async function retrieve(question: string): Promise<Passage[]> {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  // Reading needs only the publishable key, so the chat cannot write anything.
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) throw new Error("Supabase is not configured");
-
-  const supabase = createClient(url, key, { auth: { persistSession: false } });
-  const { data, error } = await supabase.rpc("match_chunks", {
-    query_embedding: JSON.stringify(await embedQuestion(question)),
-    match_count: MATCH_COUNT,
-  });
-  if (error) throw new Error(error.message);
-  return data as Passage[];
+  const embedding = JSON.stringify(await embedQuestion(question));
+  // <=> is pgvector's cosine distance, so 1 - distance is the similarity:
+  // the closer to 1, the closer in meaning.
+  return db()<Passage[]>`
+    select id::int, chapter, section, page_start, page_end, content,
+           1 - (embedding <=> ${embedding}::vector) as similarity
+    from chunks
+    where embedding is not null
+    order by embedding <=> ${embedding}::vector
+    limit ${MATCH_COUNT}`;
 }
 
 // If even the closest passage is far away, there is nothing worth answering from.
